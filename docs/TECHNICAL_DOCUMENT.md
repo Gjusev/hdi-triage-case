@@ -43,13 +43,13 @@ between urgency signals resolve upwards.
 is the current and richest file and the only one that mixes English and German (16,338
 EN, 12,249 DE). The `german_normalized` files use a different taxonomy (43 industry
 queues, five priority levels) and do not overlap. Both languages are used: German is
-43 % of every queue and priority class, HDI is a German insurer and the embedding model
-is multilingual.
+43 % of the file and 40–44 % of every queue, HDI is a German insurer and the embedding
+model is multilingual.
 
 | Observation (measured with `scripts/inspect_dataset.py`) | Consequence |
 |---|---|
 | No ticket ID column | surrogate ID = row number of the pinned file, plus a text hash |
-| 13.4 % empty subjects; median 52 words, maximum 175 | subject + body as input; the dataset has no long tickets, so a scenario test covers them |
+| 13.4 % empty subjects; median 54 words per body, maximum 175 | subject + body as input; the dataset has no long tickets, so a scenario test covers them |
 | 0 policy, contract or order numbers | "no policy number" cannot block triage (see D) |
 | Queue labels are noisy ("Returns and Exchanges" contains no claims) | weak labels only, always reported with baselines |
 | `priority` is barely predictable from text (best supervised probe 46.7 % vs 40.5 % majority) | urgency cannot be validated with this dataset |

@@ -99,15 +99,15 @@ file is used as a stable surrogate (plus a hash of the text).
 |---|---|---|
 | Languages | `en` 16,338 (57.2 %), `de` 12,249 (42.8 %); nothing else, although the Kaggle description mentions ES/FR/PT | EN + DE covers the file completely |
 | German share per queue | 39.6 % – 44.1 % in every queue and ~43 % in every priority class | Language is independent of topic and urgency |
-| **Language column vs. text** | 128 of 429 calibration tickets labelled `de` are written in English | The detector must lead; the column is a fallback only |
+| **Language column vs. text** | 128 of 428 calibration tickets labelled `de` are written in English | The detector must lead; the column is a fallback only |
 | Priority | medium 40.3 %, high 39.1 %, low 20.6 % | "Critical" from the description is called `high` |
 | Queue | Technical Support 29.3 %, Product Support 18.4 %, Customer Service 14.9 %, IT Support 12.0 %, Billing and Payments 9.8 %, Returns and Exchanges 5.0 %, Service Outages and Maintenance 4.0 %, Sales and Pre-Sales 3.2 %, Human Resources 2.0 %, General Inquiry 1.4 % | 10 classes, imbalanced |
 | Type | Incident 40.1 %, Request 28.6 %, Problem 21.0 %, Change 10.2 % | not used |
 | Empty subject | 3,838 rows (13.4 %) | body must be the primary field |
-| Body length | median 52–55 words; 1st percentile 4–5 words; maximum 175 words | no long tickets exist; 1.2 % have fewer than 10 words (subject + body) |
+| Body length | median 52–55 words; 1st percentile 4–5 words; maximum 175 words | no long tickets exist; 1.0 % have fewer than 10 words (subject + body) |
 | Duplicate bodies | 0 | — |
 | Personal data | 0 e-mail addresses, 1 phone-like string, **0 policy, contract or order numbers** | "no policy number" cannot be a criterion (Section 7) |
-| Claim-like wording (EN keywords) | 148 rows, ≈ 0.9 % of English rows | the Claims/Damage class is barely present in the data |
+| Claim-like wording (EN keywords) | 144 rows, 89 of them in English (0.5 % of the English rows) | the Claims/Damage class is barely present in the data |
 
 ### Data quality findings
 
@@ -131,7 +131,7 @@ file is used as a stable surrogate (plus a hash of the text).
 ## 4. Subset, language and fields
 
 - **File:** the main file only, pinned to dataset version 14 for reproducibility.
-- **Languages:** EN **and** DE. German is 43 % of every stratum, HDI is a German insurer,
+- **Languages:** EN **and** DE. German is 43 % of the file, HDI is a German insurer,
   and the embedding model is multilingual, so there is no cost.
 - **Samples** (all disjoint, seed 42, stratified by language × queue unless noted):
 
@@ -166,7 +166,7 @@ file is used as a stable surrogate (plus a hash of the text).
 | Human Resources | Other | out of scope |
 | General Inquiry | Other | out of scope |
 
-Weak-label distribution: Technical 45.2 %, Policy 36.5 %, Billing 9.8 %, Claims 5.0 %,
+Weak-label distribution: Technical 45.3 %, Policy 36.5 %, Billing 9.8 %, Claims 5.0 %,
 Other 3.4 %. Urgency reference: `low/medium/high → Low/Medium/High`.
 
 Only the first four rows are unambiguous (55.0 % of rows), and even they are lopsided:
@@ -393,7 +393,7 @@ Decisions were confirmed with the candidate before implementation.
 |---|---|---|---|
 | 1 | LLM runtime | No LLM, no Ollama | Deterministic, CPU-only, fast; allowed by the assignment |
 | 2 | Learning setup | Zero-shot + kNN few-shot second opinion | Better quality with a genuine branching decision; zero-shot-only is reported as ablation |
-| 3 | Subset | EN + DE; 250 deliverable, 2,000 evaluation | German is 43 % everywhere; HDI is German |
+| 3 | Subset | EN + DE; 250 deliverable, 2,000 evaluation | German is 43 % of the file; HDI is German |
 | 4 | Topic model | `multilingual-e5-small`, E5-base as ablation | MIT licence, multilingual, fast on CPU |
 | 5 | Missing info | Semantic completeness | No policy numbers exist in the data |
 | 6 | Routing | Lean escalation, 6 actions | Escalating every High ticket is not a credible process |

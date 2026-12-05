@@ -238,8 +238,10 @@ docs/                    technical document, analysis, interview notes, calibrat
 ## Notes
 
 - **Reproducibility:** fixed seed, pinned dataset version (14), pinned library versions,
-  deterministic CPU inference. A checkpoint written with a different configuration is
-  refused on resume.
+  deterministic CPU inference, and a named model with its revision on the Hugging Face
+  Hub (`intfloat/multilingual-e5-small`, commit `614241f6`; the E5-base ablation uses
+  commit `d1287505`). A checkpoint written with a different configuration is refused on
+  resume.
 - **Data protection:** everything runs locally; result files store a 160-character
   snippet, traces store scores instead of text; the dataset is synthetic and holds no
   personal data.
