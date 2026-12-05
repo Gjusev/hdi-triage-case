@@ -19,7 +19,7 @@ from triage.labels import QUEUE_TO_TOPIC, UNAMBIGUOUS_QUEUES  # noqa: E402
 from triage.preprocessing import word_count  # noqa: E402
 
 CLAIM_WORDS = re.compile(
-    r"(?i)\b(damage[ds]?|defect(?:ive|s)?|warranty|refund(?:ed|ing)?|compensat(?:e|ion|ed)|reimburs(?:e|ement)|"
+    r"(?i)\b(?:damage[ds]?|defect(?:ive|s)?|warranty|refund(?:ed|ing)?|compensat(?:e|ion|ed)|reimburs(?:e|ement)|"
     r"data loss|lost data|insurance|insured)\b"
 )
 

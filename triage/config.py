@@ -39,7 +39,7 @@ class Config:
 
     # --- agent thresholds (calibrated, docs/ANALYSIS.md Section 8) ---
     language_confidence: float = 0.5  # below this the detector is "unsure" and metadata is used
-    min_words: int = 10  # shorter tickets carry no identifiable problem (1.2 % of the data)
+    min_words: int = 10  # shorter tickets carry no identifiable problem (1.0 % of the dataset)
     clarity_margin: float = 0.0  # "vague" similarity above "specific" similarity blocks
     topic_margin: float = 0.0075  # below this the labelled neighbours are asked
     knn_k: int = 5  # neighbours consulted

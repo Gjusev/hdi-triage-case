@@ -34,7 +34,7 @@ class ClarityResult(BaseModel):
     needs_more_info: bool
     reasons: list[str] = Field(default_factory=list)
     word_count: int
-    specific: float  # similarity to the "detailed problem report" texts
+    specific: float  # similarity to the "specific request or problem" texts
     vague: float  # similarity to the "short or vague message" texts
 
 

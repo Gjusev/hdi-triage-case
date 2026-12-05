@@ -1,6 +1,6 @@
 """Language of a ticket: text detection first, channel metadata as fallback.
 
-The calibration split showed why detection must lead: 128 of its 429 tickets labelled
+The calibration split showed why detection must lead: 128 of its 428 tickets labelled
 "de" in the dataset are written in English. The detector was right, the metadata was
 wrong. Metadata only steps in when the detector is unsure, which happens for very short
 texts such as "Serverprobleme".
