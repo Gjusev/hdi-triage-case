@@ -1,0 +1,25 @@
+{
+  "split": "deliverable",
+  "n": 250,
+  "n_resumed": 0,
+  "language_filter": "both",
+  "knn_pool_size": 2000,
+  "versions": {
+    "python": "3.12.12",
+    "sentence-transformers": "6.3.0",
+    "transformers": "5.26.0",
+    "torch": "2.15.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "lingua-language-detector": "2.2.0",
+    "pydantic": "2.14.4"
+  },
+  "timing_seconds": {
+    "model_load": 6.83,
+    "pool_build": 29.24,
+    "triage_new_tickets": 5.65,
+    "per_ticket_ms": 22.58
+  },
+  "generated_at": "2026-12-05 19:56:51"
+}
