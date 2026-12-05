@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 import markdown
 
@@ -73,12 +74,35 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as folder:
         page = pathlib.Path(folder) / "document.html"
         page.write_text(html, encoding="utf-8")
+        # A private profile folder is required: with the default profile the command would
+        # be handed to an already running browser instance, which then prints nothing.
+        profile = pathlib.Path(folder) / "profile"
         subprocess.run(
-            [browser, "--headless=new", "--disable-gpu", "--no-pdf-header-footer", f"--print-to-pdf={target}", page.as_uri()],
-            check=True,
+            [
+                browser,
+                "--headless=new",
+                "--disable-gpu",
+                "--no-pdf-header-footer",
+                f"--user-data-dir={profile}",
+                f"--print-to-pdf={target.resolve()}",
+                page.as_uri(),
+            ],
+            check=False,
             timeout=120,
         )
-    print(f"written {target}")
+        # On Windows the browser launcher returns before the page is printed, so wait
+        # until the file exists and its size has stopped growing.
+        deadline = time.monotonic() + 60
+        while time.monotonic() < deadline:
+            if target.exists() and target.stat().st_size > 1000:
+                size = target.stat().st_size
+                time.sleep(1.5)
+                if target.stat().st_size == size:
+                    break
+            time.sleep(0.5)
+    if not target.exists():
+        raise SystemExit("the browser did not produce a PDF; pass --browser with the path to msedge.exe")
+    print(f"written {target} ({target.stat().st_size // 1024} KB)")
     return 0
 
 
