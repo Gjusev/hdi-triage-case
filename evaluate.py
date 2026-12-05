@@ -62,7 +62,7 @@ def pct(value: float) -> str:
 
 
 def md_table(headers: list[str], rows: list[list]) -> str:
-    lines = ["| " + " | ".join(headers) + " |", "|---|" * len(headers)]
+    lines = ["| " + " | ".join(headers) + " |", "|" + "---|" * len(headers)]
     lines += ["| " + " | ".join(str(cell) for cell in row) + " |" for row in rows]
     return "\n".join(lines)
 
@@ -263,6 +263,22 @@ def run_section(label: str, df: pd.DataFrame, meta: dict) -> tuple[dict, list[st
                 for low, high in zip(BUCKETS, BUCKETS[1:])
                 for mask in [((df["topic_confidence"] >= low) & (df["topic_confidence"] < high)).to_numpy()]
                 if mask.sum()
+            ],
+        ),
+        "",
+        "### Selective routing: agreement if only confident tickets were automated",
+        "",
+        md_table(
+            ["auto-route tickets with topic margin ≥", "coverage", "agreement among them (all / unambiguous queues)"],
+            [
+                [
+                    f"{threshold:.3f}",
+                    pct(confident.mean()),
+                    f"{pct(score(df['weak_topic'][confident], df['topic'][confident], TOPICS)['agreement'])} / "
+                    f"{pct(score(df['weak_topic'][confident & unambiguous], df['topic'][confident & unambiguous], TOPICS)['agreement'])}",
+                ]
+                for threshold in (0.0, 0.005, 0.01, 0.02, 0.03)
+                for confident in [(df["topic_confidence"] >= threshold).to_numpy()]
             ],
         ),
         "",
