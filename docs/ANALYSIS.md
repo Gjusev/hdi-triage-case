@@ -184,8 +184,8 @@ main.py (CLI)
   └─ triage/data.py           load pinned CSV, surrogate ids, clean, reproducible splits
   └─ triage/agent.py          orchestrator: decides which steps run, records a trace
        ├─ language            lingua detector; metadata only as fallback
-       ├─ clarity gate        word count + embedding similarity (specific vs. vague)
        ├─ topic tool          zero-shot similarity to insurance-worded class texts (EN+DE)
+       ├─ clarity gate        word count + embedding similarity (specific vs. vague) + topic margin
        ├─ second opinion      kNN over 2,000 labelled pool tickets (only on a low margin)
        ├─ urgency tool        zero-shot urgency texts + kNN over pool priority, fused
        ├─ reference slots     non-blocking check for policy / date / error mentions
@@ -195,7 +195,7 @@ main.py (CLI)
 evaluate.py                    weak-label agreement, confusion matrices, distributions
 scripts/calibrate.py           threshold and wording diagnostics (calibration split only)
 scripts/inspect_dataset.py     the dataset profile of Section 3
-tests/                         41 unit tests (fake embedder) + 10 scenario tests (real model)
+tests/                         42 unit tests (fake embedder) + 10 scenario tests (real model)
 ```
 
 ### Where models are used and where rules are used
@@ -203,8 +203,8 @@ tests/                         41 unit tests (fake embedder) + 10 scenario tests
 | Step | Technique | Type |
 |---|---|---|
 | Language | `lingua` n-gram models | model |
-| Clarity gate | similarity to "specific" vs. "vague" descriptions | model (+ word-count heuristic as complement) |
 | Topic | `intfloat/multilingual-e5-small`; cosine similarity to 4 class texts per language | model |
+| Clarity gate | similarity to "specific" vs. "vague" descriptions, plus the topic margin | model (+ word-count heuristic as complement) |
 | Second opinion | kNN (k = 5) over 2,000 labelled pool embeddings | model (few-shot) |
 | Urgency | similarity to urgency descriptions **and** kNN over pool `priority` | model (zero-shot + few-shot) |
 | Reference slots | regular expressions | rule (complement) |
@@ -219,7 +219,7 @@ classify, rules decide and explain.**
 
 The assignment accepts "embeddings, zero-shot or few-shot classification" as model-based
 methods. A fully embedding-based pipeline was chosen deliberately: it is deterministic
-and reproducible, it runs on a CPU in about 15 ms per ticket, no text leaves the process,
+and reproducible, it runs on a CPU in about 20 ms per ticket, no text leaves the process,
 and every label can be traced to a similarity with a written, reviewable class
 description. The price is the absence of free-text reasoning: notes are assembled from
 the signals and clarification questions are templates. An LLM is the natural upgrade for
@@ -233,12 +233,12 @@ Executed top to bottom for every ticket; each step appends an entry to the trace
 
 1. **Language.** The detector decides. Below a confidence of 0.5 the metadata language of
    the channel is used if there is one, otherwise the language is "undetermined".
-2. **Clarity gate.** Fewer than 10 words blocks the ticket. A higher similarity to "vague"
+2. **Topic.** Cosine similarity to every class text. A class is scored by the mean of its
+   two best texts ("top2" pooling); `margin = best class score − second-best`.
+3. **Clarity gate.** Fewer than 10 words blocks the ticket. A higher similarity to "vague"
    than to "specific" descriptions blocks it too, but only when no topic is recognisable
    (zero-shot margin below 0.0075): a short question with a clear topic is actionable.
    Either way `needs_more_info = True`.
-3. **Topic.** Cosine similarity to every class text. A class is scored by the mean of its
-   two best texts ("top2" pooling); `margin = best class score − second-best`.
 4. **Second opinion (conditional).** If the margin is below 0.0075 and the ticket is not
    blocked, the five nearest labelled pool tickets vote. A plurality of 3 adopts their
    topic; otherwise the topic is marked *uncertain*.
@@ -347,6 +347,15 @@ trained classifier could do with labels".
 - **Escalation (calibration):** 19.4 % = 8.1 % uncertain topic + 4.9 % urgent contract
   matter + 4.8 % safety net + 1.6 % out of scope.
 
+### Result on the held-out evaluation sample
+
+The frozen configuration was then run once on the 2,000 evaluation tickets
+(`outputs/eval_report.md`): topic agreement 52.8 % (majority baseline 45.2 %), 74.5 % on
+the unambiguous queues, 49.2 % for zero-shot alone; urgency 43.2 % (baseline 39.0 %);
+2.7 % need more information and 20.1 % are escalated. The numbers are close to the
+calibration split (largest difference: urgency, 43.2 % against 41.0 %), so the thresholds
+did not overfit it.
+
 ---
 
 ## 9. Trade-offs
@@ -394,7 +403,7 @@ Decisions were confirmed with the candidate before implementation.
 
 Refinements made during calibration touch agreed points, so they are listed here to be
 challenged (evidence in Section 8): pooling "top2"; `topic_margin` 0.03 → 0.0075 and a
-3-of-5 plurality instead of 4-of-5, so that "topic uncertain" escalates about 9 % of the
+3-of-5 plurality instead of 4-of-5, so that "topic uncertain" escalates about 8 % of the
 tickets instead of 59 %; `min_words` 6 → 10; narrow "Other" class texts; safety-net
 patterns that ask for incident wording, because the first version matched 8 % of this IT
 dataset; language detection leads over channel metadata, because the metadata column is

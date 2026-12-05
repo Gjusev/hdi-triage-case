@@ -63,6 +63,11 @@ def header(title: str) -> None:
     say("=" * 12 + " " + title + " " + "=" * 12)
 
 
+def detail(result, step: str) -> dict:
+    """Detail of one trace entry, looked up by its name instead of its position."""
+    return next(entry for entry in result.trace if entry.step == step).detail
+
+
 def cached_vectors(embedder: Embedder, key: str, texts: list[str], cfg: Config) -> np.ndarray:
     cache_dir = Path(cfg.data_dir) / "cache"
     cache_dir.mkdir(parents=True, exist_ok=True)
@@ -179,9 +184,9 @@ def main() -> None:
 
     say("\n  -- clarity gate --")
     blocked = [r for r in results if r.needs_more_info]
-    say(f"blocked {len(blocked) / len(results):.1%}; reasons {dict(Counter(x for r in blocked for x in r.trace[1].detail['reasons']))}")
+    say(f"blocked {len(blocked) / len(results):.1%}; reasons {dict(Counter(x for r in blocked for x in detail(r, 'clarity_gate')['reasons']))}")
     words = np.array([r.word_count for r in results])
-    gap = np.array([r.trace[1].detail["vague"] - r.trace[1].detail["specific"] for r in results])
+    gap = np.array([detail(r, "clarity_gate")["vague"] - detail(r, "clarity_gate")["specific"] for r in results])
     for cut in (6, 8, 10, 12, 15):
         say(f"  min_words={cut:2d}: too_short {np.mean(words < cut):.1%}")
     for margin_value in (0.0, 0.005, 0.01, 0.02):
@@ -274,7 +279,7 @@ def main() -> None:
         for i in np.where((zero != topic) & (weak_topic == topic))[0]:
             if shown >= args.show:
                 break
-            scores = sorted(results[i].trace[2].detail.items(), key=lambda kv: -kv[1])[:2]
+            scores = sorted(detail(results[i], "topic").items(), key=lambda kv: -kv[1])[:2]
             say(f"  [{tickets[i].language_dataset} | {tickets[i].priority} | {tickets[i].queue}] {scores[0][0]} {scores[0][1]:.3f} > {scores[1][0]} {scores[1][1]:.3f}")
             say(f"     {tickets[i].text[:170]}")
             shown += 1

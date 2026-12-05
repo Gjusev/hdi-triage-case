@@ -9,7 +9,7 @@ from triage.labels import Action, Topic, Urgency
 from triage.tools.urgency import UrgencyScorer
 from tests.fakes import FakeEmbedder, make_ticket
 
-STEP_ORDER = ["language", "clarity_gate", "topic", "second_opinion", "urgency", "reference_slots", "safety_net", "routing"]
+STEP_ORDER = ["language", "topic", "clarity_gate", "second_opinion", "urgency", "reference_slots", "safety_net", "routing"]
 TWO_MARKERS = "I cannot login to the portal and the invoice page is also broken for me today"
 LOGIN_SOON = "I cannot login to the customer portal since this morning, please fix it soon"
 

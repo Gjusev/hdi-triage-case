@@ -5,8 +5,8 @@ the tools in order, skips steps that cannot answer anything, and writes a trace 
 ticket so the decision can be audited (docs/ANALYSIS.md, Section 7).
 
     1 language          always
-    2 clarity gate      always; blocks tickets without an identifiable problem
-    3 topic             always (zero-shot)
+    2 topic             always (zero-shot); its margin is an input of the gate
+    3 clarity gate      always; blocks tickets without an identifiable problem
     4 second opinion    only if the topic margin is low and the ticket is not blocked
     5 urgency           skipped for blocked tickets (no problem text to judge)
     6 reference slots   templated questions, never blocking
@@ -90,6 +90,14 @@ class TriageAgent:
 
         # 2. Zero-shot topic. The clarity gate needs its margin as a second signal.
         topic = self._topics.classify(vector, cfg, allow_second_opinion=False)
+        trace.append(
+            TraceStep(
+                step="topic",
+                ran=True,
+                reason=f"{topic.zero_shot_topic.value}, margin {topic.margin:.3f} over {topic.runner_up.value}",
+                detail=topic.scores,
+            )
+        )
 
         # 3. Clarity gate: is there an identifiable problem or request at all?
         clarity = self._missing.clarity_gate(ticket.text, vector, cfg, topic.margin)
@@ -100,14 +108,6 @@ class TriageAgent:
                 ran=True,
                 reason=f"blocked ({', '.join(clarity.reasons)})" if blocked else "passed",
                 detail=clarity.model_dump(),
-            )
-        )
-        trace.append(
-            TraceStep(
-                step="topic",
-                ran=True,
-                reason=f"{topic.zero_shot_topic.value}, margin {topic.margin:.3f} over {topic.runner_up.value}",
-                detail=topic.scores,
             )
         )
 
