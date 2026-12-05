@@ -26,20 +26,23 @@ CHROME_CANDIDATES = (
 )
 
 STYLE = """
-@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
-body { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 10pt; line-height: 1.4; color: #1a1a1a; }
-h1 { font-size: 20pt; margin: 0 0 4pt 0; color: #0b3d5c; }
-h2 { font-size: 14pt; margin: 16pt 0 6pt 0; color: #0b3d5c; border-bottom: 1px solid #c9d6e0; padding-bottom: 2pt; }
-h3 { font-size: 11.5pt; margin: 12pt 0 4pt 0; }
-p, li { font-size: 10pt; }
-table { border-collapse: collapse; width: 100%; margin: 6pt 0 8pt 0; font-size: 8.5pt; }
-th, td { border: 1px solid #c9d6e0; padding: 2.5pt 4pt; text-align: left; vertical-align: top; }
+@page { size: A4; margin: 14mm 14mm 13mm 14mm; }
+body { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 10pt; line-height: 1.33; color: #1a1a1a; }
+h1 { font-size: 18pt; margin: 0 0 4pt 0; color: #0b3d5c; }
+h2 { font-size: 13pt; margin: 12pt 0 4pt 0; color: #0b3d5c; border-bottom: 1px solid #c9d6e0; padding-bottom: 2pt; }
+h3 { font-size: 11pt; margin: 9pt 0 3pt 0; }
+p { margin: 0 0 5pt 0; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 7pt 0; font-size: 8pt; line-height: 1.25; }
+th, td { border: 1px solid #c9d6e0; padding: 2pt 4pt; text-align: left; vertical-align: top; }
 th { background: #eef3f7; }
 code { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; background: #f3f5f7; padding: 0 2pt; }
-pre { font-family: Consolas, "Courier New", monospace; font-size: 8pt; background: #f3f5f7; padding: 6pt; white-space: pre-wrap; }
+pre { font-family: Consolas, "Courier New", monospace; font-size: 8pt; line-height: 1.2; background: #f3f5f7; padding: 5pt 6pt; margin: 4pt 0 7pt 0; white-space: pre-wrap; }
 pre code { background: none; padding: 0; }
-h2, h3 { break-after: avoid; }
-table, pre { break-inside: avoid; }
+/* Tables may split between rows (rows and headings stay whole), which avoids half-empty
+   pages; the header row is repeated after a split. */
+h2, h3, thead { break-after: avoid; }
+tr, pre { break-inside: avoid; }
+thead { display: table-header-group; }
 """
 
 

@@ -1,15 +1,15 @@
 
 ============ A. The pipeline as configured ============
 overrides: none | tickets 1000 | pool 2000
-weak topic distribution: {np.str_('Technical/Online Access'): 451, np.str_('Policy/Contract'): 366, np.str_('Billing/Payment'): 99, np.str_('Claims/Damage'): 50, np.str_('Other'): 34}
-weak urgency distribution: {np.str_('Medium'): 405, np.str_('High'): 384, np.str_('Low'): 211}
+weak topic distribution: {'Technical/Online Access': 451, 'Policy/Contract': 366, 'Billing/Payment': 99, 'Claims/Damage': 50, 'Other': 34}
+weak urgency distribution: {'Medium': 405, 'High': 384, 'Low': 211}
 majority baselines: topic 0.451  urgency 0.405
 topic    zero-shot only: all 0.483  unambiguous 0.707  en 0.488  de 0.477
 topic    kNN only      : all 0.542  unambiguous 0.598  en 0.573  de 0.500
 topic    fused (agent) : all 0.535  unambiguous 0.736  en 0.547  de 0.519
-urgency  zero-shot only: all 0.351  recall High 0.328  High->Low 0.263  predicted {np.str_('Medium'): 390, np.str_('Low'): 314, np.str_('High'): 296}
-urgency  kNN only      : all 0.381  recall High 0.536  High->Low 0.117  predicted {np.str_('High'): 514, np.str_('Medium'): 329, np.str_('Low'): 157}
-urgency  fused (agent) : all 0.410  recall High 0.503  High->Low 0.089  predicted {np.str_('Medium'): 442, np.str_('High'): 434, np.str_('Low'): 124}
+urgency  zero-shot only: all 0.351  recall High 0.328  High->Low 0.263  predicted {'Medium': 390, 'Low': 314, 'High': 296}
+urgency  kNN only      : all 0.381  recall High 0.536  High->Low 0.117  predicted {'High': 514, 'Medium': 329, 'Low': 157}
+urgency  fused (agent) : all 0.410  recall High 0.503  High->Low 0.089  predicted {'Medium': 442, 'High': 434, 'Low': 124}
 second opinion: ran 26.2%, adopted 17.9%, uncertain 8.3%
 urgency fusion rules: {'knn_confident_zero_shot_unsure': 352, 'agree_low_confidence': 316, 'both_unsure_higher_wins': 127, 'disagreement_higher_wins': 89, 'both_agree': 43, 'zero_shot_confident_knn_split': 42, 'not_assessed': 31}
 actions: {'forward_to_technical_support': 516, 'faq_self_service': 212, 'escalate_to_human_supervisor': 194, 'forward_to_billing': 47, 'request_more_information': 30, 'create_or_update_claim': 1}
@@ -74,9 +74,9 @@ blocked 3.1%; reasons {'vague': 23, 'too_short': 12}
     ('de', 'en', 'Error in Data Analysis System - The financial firm has encountered sig')
 
 ============ B1. Topic: pooling rule, and which single description wins most often ============
-  max  : all 0.482  unambiguous 0.709  en 0.497  de 0.463  predicted {np.str_('Technical/Online Access'): 643, np.str_('Policy/Contract'): 193, np.str_('Billing/Payment'): 85, np.str_('Other'): 58, np.str_('Claims/Damage'): 21}
-  mean : all 0.475  unambiguous 0.667  en 0.484  de 0.463  predicted {np.str_('Technical/Online Access'): 608, np.str_('Policy/Contract'): 244, np.str_('Other'): 99, np.str_('Billing/Payment'): 49}
-  top2 : all 0.483  unambiguous 0.707  en 0.488  de 0.477  predicted {np.str_('Technical/Online Access'): 643, np.str_('Policy/Contract'): 222, np.str_('Billing/Payment'): 68, np.str_('Other'): 61, np.str_('Claims/Damage'): 6}
+  max  : all 0.482  unambiguous 0.709  en 0.497  de 0.463  predicted {'Technical/Online Access': 643, 'Policy/Contract': 193, 'Billing/Payment': 85, 'Other': 58, 'Claims/Damage': 21}
+  mean : all 0.475  unambiguous 0.667  en 0.484  de 0.463  predicted {'Technical/Online Access': 608, 'Policy/Contract': 244, 'Other': 99, 'Billing/Payment': 49}
+  top2 : all 0.483  unambiguous 0.707  en 0.488  de 0.477  predicted {'Technical/Online Access': 643, 'Policy/Contract': 222, 'Billing/Payment': 68, 'Other': 61, 'Claims/Damage': 6}
    232  Tec  Die Website, die App, das Kundenportal oder ein Online-Dienst ist nicht erreichbar, langsam, ze
    130  Tec  The customer reports a technical malfunction, a bug, a crash, a connectivity problem, an outage
     99  Pol  The customer asks for information, documentation, instructions or advice on how to use, set up 
@@ -110,16 +110,16 @@ blocked 3.1%; reasons {'vague': 23, 'too_short': 12}
   0.0200      0.549 / 0.658 / 0.00   |   0.544 / 0.695 / 0.17   |   0.515 / 0.731 / 0.48
 
 ============ B3. Urgency: zero-shot pooling, a supervised probe, k, and the fusion grid ============
-  zero-shot max  : all 0.357  recall High 0.352  High->Low 0.284  predicted {np.str_('Low'): 355, np.str_('Medium'): 351, np.str_('High'): 294}
-  zero-shot mean : all 0.350  recall High 0.341  High->Low 0.271  predicted {np.str_('Medium'): 371, np.str_('Low'): 322, np.str_('High'): 307}
-  zero-shot top2 : all 0.350  recall High 0.341  High->Low 0.271  predicted {np.str_('Medium'): 371, np.str_('Low'): 322, np.str_('High'): 307}
-  logistic-regression probe trained on pool priority: all 0.467  predicted {np.str_('Medium'): 540, np.str_('High'): 458, np.str_('Low'): 2}
+  zero-shot max  : all 0.357  recall High 0.352  High->Low 0.284  predicted {'Low': 355, 'Medium': 351, 'High': 294}
+  zero-shot mean : all 0.350  recall High 0.341  High->Low 0.271  predicted {'Medium': 371, 'Low': 322, 'High': 307}
+  zero-shot top2 : all 0.350  recall High 0.341  High->Low 0.271  predicted {'Medium': 371, 'Low': 322, 'High': 307}
+  logistic-regression probe trained on pool priority: all 0.467  predicted {'Medium': 540, 'High': 458, 'Low': 2}
   logistic-regression probe trained on pool mapped queue: all 0.560  unambiguous 0.720
-  kNN k= 1: all 0.433  recall High 0.464  High->Low 0.143  predicted {np.str_('Medium'): 430, np.str_('High'): 382, np.str_('Low'): 188}
-  kNN k= 3: all 0.409  recall High 0.549  High->Low 0.076  predicted {np.str_('High'): 504, np.str_('Medium'): 384, np.str_('Low'): 112}
-  kNN k= 5: all 0.381  recall High 0.536  High->Low 0.117  predicted {np.str_('High'): 514, np.str_('Medium'): 329, np.str_('Low'): 157}
-  kNN k= 9: all 0.402  recall High 0.557  High->Low 0.068  predicted {np.str_('High'): 517, np.str_('Medium'): 397, np.str_('Low'): 86}
-  kNN k=15: all 0.404  recall High 0.542  High->Low 0.044  predicted {np.str_('High'): 511, np.str_('Medium'): 441, np.str_('Low'): 48}
+  kNN k= 1: all 0.433  recall High 0.464  High->Low 0.143  predicted {'Medium': 430, 'High': 382, 'Low': 188}
+  kNN k= 3: all 0.409  recall High 0.549  High->Low 0.076  predicted {'High': 504, 'Medium': 384, 'Low': 112}
+  kNN k= 5: all 0.381  recall High 0.536  High->Low 0.117  predicted {'High': 514, 'Medium': 329, 'Low': 157}
+  kNN k= 9: all 0.402  recall High 0.557  High->Low 0.068  predicted {'High': 517, 'Medium': 397, 'Low': 86}
+  kNN k=15: all 0.404  recall High 0.542  High->Low 0.044  predicted {'High': 511, 'Medium': 441, 'Low': 48}
   urgency_margin, agree | accuracy | recall High | High->Low | share High | rules
   0.003, 3 | 0.422 | 0.578 | 0.102 | 0.489 | {'disagreement_higher_wins': 383, 'both_agree': 217, 'zero_shot_confident_knn_split': 163, 'agree_low_confidence': 138, 'knn_confident_zero_shot_unsure': 72, 'both_unsure_higher_wins': 27}
   0.003, 4 | 0.385 | 0.466 | 0.203 | 0.400 | {'zero_shot_confident_knn_split': 432, 'agree_low_confidence': 289, 'disagreement_higher_wins': 114, 'both_unsure_higher_wins': 81, 'both_agree': 66, 'knn_confident_zero_shot_unsure': 18}
@@ -137,19 +137,29 @@ blocked 3.1%; reasons {'vague': 23, 'too_short': 12}
   -- weak Policy/Contract --
   [en | high | Customer Service] Technical/Online Access 0.833 > Claims/Damage 0.802
      Immediate Help Needed for Wi-Fi Mesh Network Connectivity Issues - Dear Customer Support Team, I hope this message reaches you well. I am urgently seeking assistance due 
+  [en | medium | Product Support] Technical/Online Access 0.852 > Claims/Damage 0.829
+     Immediate Help Needed: Microservices Unreliability - Dear Customer Support Team, I hope this message reaches you well. I am writing to urgently address a concern regardin
 
   -- weak Claims/Damage --
   [de | medium | Returns and Exchanges] Technical/Online Access 0.863 > Other 0.837
      Investitionsanalyse Plattform - Verzögerungen bei Datenverarbeitung - Die Investitionsanalyseplattform unseres Unternehmens hat Verzögerungen bei der Datenverarbeitung er
+  [en | medium | Returns and Exchanges] Technical/Online Access 0.828 > Claims/Damage 0.828
+     Error in Investment Insights - The company encountered incorrect return figures.
 
   -- weak Billing/Payment --
   [en | medium | Billing and Payments] Technical/Online Access 0.856 > Other 0.837
      Support Request: Addressing Serious Security Breach - Customer support reports a critical security incident involving unauthorized access attempts that compromised the se
+  [en | high | Billing and Payments] Technical/Online Access 0.861 > Claims/Damage 0.826
+     Security Breach Report Concerning Unauthorized Access to Sensitive Medical Information - Customer support has documented a serious security incident involving unauthorize
 
   -- weak Technical/Online Access --
   [en | low | IT Support] Policy/Contract 0.821 > Technical/Online Access 0.816
      Request for Documentation and Expert Support for Securely Integrating Valve Index VR Kit with Ubuntu - Dear Customer Support Team, I am reaching out to request detailed d
+  [de | low | IT Support] Policy/Contract 0.837 > Technical/Online Access 0.836
+     Support Request for IT-Integration - Sehr geehrtes Kundendienstteam, ich bitte um ausführliche Details bezüglich der Integration des IT-Support-Teams bei Big Data Lakes u
 
   -- weak Other --
   [en | medium | Human Resources] Policy/Contract 0.827 > Billing/Payment 0.818
      Customer Support, I am reaching out to inquire about the employee onboarding features available within the scalable SaaS project management platform. Could you provide de
+  [en | medium | General Inquiry] Policy/Contract 0.830 > Billing/Payment 0.805
+     Support and Instructions for Digital Strategy Integration - Dear Customer Support, I am seeking comprehensive guidance on implementing digital strategies by utilizing Ske
