@@ -83,7 +83,7 @@ def read_checkpoint(path: Path, cfg: Config, fresh: bool) -> dict[str, TriageRes
     with path.open(encoding="utf-8") as handle:
         meta = json.loads(handle.readline())
         if meta.get("config") != config_dict(cfg):
-            raise SystemExit(f"{path} was written with a different configuration (model, seed, split sizes or thresholds). Use --fresh.")
+            raise SystemExit(f"{path} was written with a different configuration (model, seed, split sizes, thresholds or output directory). Use --fresh.")
         for line in handle:
             if line.strip():
                 result = TriageResult.model_validate_json(line)
@@ -149,6 +149,12 @@ def main(argv=None) -> int:
     tickets = load_split(cfg, args.split, args.n, args.lang)
     LOG.info("split '%s': %d tickets", args.split, len(tickets))
 
+    # The checkpoint is read before the model is loaded, so that a checkpoint from another
+    # configuration is refused at once instead of after loading the model and the pool.
+    done = read_checkpoint(checkpoint, cfg, args.fresh)
+    pending = [t for t in tickets if t.ticket_id not in done]
+    all_results = dict(done)
+
     t0 = time.perf_counter()
     embedder = Embedder(cfg)
     seconds_model = time.perf_counter() - t0
@@ -157,10 +163,6 @@ def main(argv=None) -> int:
     agent = TriageAgent(cfg, embedder, pool)
     seconds_pool = time.perf_counter() - t0
     LOG.info("%s loaded in %.1f s; pool of %d labelled tickets indexed in %.1f s", cfg.embedding_model, seconds_model, len(pool or []), seconds_pool)
-
-    done = read_checkpoint(checkpoint, cfg, args.fresh)
-    pending = [t for t in tickets if t.ticket_id not in done]
-    all_results = dict(done)
 
     from tqdm import tqdm
 
