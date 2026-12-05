@@ -8,3 +8,4 @@ data/
 *.zip
 .pytest_cache/
 outputs/**/checkpoint.jsonl
+outputs/*/triage_results.json
